@@ -1,0 +1,14 @@
+#!/bin/sh
+# /etc/init.d/djagent: start the djagent SMS/call web console at boot.
+# Installed by djonehub-ipad-notifier. All logic lives in /data/djagent/run.sh,
+# so updates never need the read-only root filesystem to be remounted again.
+# Uninstall: /data/djagent/run.sh stop; mount -o remount,rw /;
+#   rm -f /etc/rc5.d/S99djagent /etc/init.d/djagent; mount -o remount,ro /;
+#   rm -rf /data/djagent
+RUN=/data/djagent/run.sh
+case "$1" in
+start|stop|status) [ -x "$RUN" ] && "$RUN" "$1" ;;
+restart) [ -x "$RUN" ] && { "$RUN" stop; "$RUN" start; } ;;
+*) echo "usage: $0 {start|stop|restart|status}" >&2; exit 64 ;;
+esac
+exit 0

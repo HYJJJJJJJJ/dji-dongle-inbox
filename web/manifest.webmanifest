@@ -1,0 +1,14 @@
+{
+  "name": "4G 模块短信",
+  "short_name": "4G 短信",
+  "lang": "zh-CN",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f2f2f7",
+  "theme_color": "#f2f2f7",
+  "icons": [
+    {"src": "/icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any"},
+    {"src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ]
+}

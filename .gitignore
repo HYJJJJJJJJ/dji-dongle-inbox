@@ -1,0 +1,10 @@
+# build outputs
+out/
+src/gen/
+.zig-cache/
+zig-cache/
+toolchain/
+# local test leftovers
+*.o
+*.dSYM/
+deploy/store-test-*

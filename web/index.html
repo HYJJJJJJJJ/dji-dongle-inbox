@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="4G 短信">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon.png">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="stylesheet" href="/app.css">
+<title>4G 短信</title>
+</head>
+<body>
+<div id="callbar" class="callbar" role="alert" hidden>
+  <svg viewBox="0 0 24 24" class="ico"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>
+  <span id="callbar-text"></span>
+</div>
+<div id="app">
+  <aside id="side">
+    <header class="bar">
+      <h1 id="side-title">短信</h1>
+      <button id="sig" class="sig" type="button" aria-label="信号"></button>
+      <button id="btn-new" class="icon-btn" type="button" aria-label="新信息">
+        <svg viewBox="0 0 24 24" class="ico"><path d="M4 20h4l10.5-10.5-4-4L4 16zM16 4l4 4 1.3-1.3a1 1 0 0 0 0-1.4l-2.6-2.6a1 1 0 0 0-1.4 0z"/></svg>
+      </button>
+    </header>
+    <div id="netwarn" class="netwarn" hidden></div>
+    <div id="pane-sms" class="pane"><div id="list-sms" class="list"></div></div>
+    <div id="pane-calls" class="pane" hidden><div id="list-calls" class="list"></div></div>
+    <div id="pane-status" class="pane" hidden>
+      <div id="status-view" class="status"></div>
+      <div id="push-view" class="status push">
+        <div class="card">
+          <h2>iPad 通知（Bark 推送）</h2>
+          <div class="kv"><span>状态</span><span id="push-state">正在读取…</span></div>
+          <div class="field">
+            <input id="push-key" type="url" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="粘贴 Bark 里的地址，例如 https://api.day.app/…">
+            <button id="push-save" class="text-btn" type="button">保存</button>
+          </div>
+          <label class="kv sw"><span>启用推送</span><input id="push-enabled" type="checkbox"></label>
+          <label class="kv sw"><span>新短信</span><input id="push-sms" type="checkbox"></label>
+          <label class="kv sw"><span>来电</span><input id="push-call" type="checkbox"></label>
+          <label class="kv sw"><span>通知里显示短信内容</span><input id="push-body" type="checkbox"></label>
+          <div class="kv"><span>最近一次</span><span id="push-last">—</span></div>
+          <div class="kv"><span><button id="push-test" class="text-btn" type="button">发送测试推送</button></span><span id="push-test-res"></span></div>
+        </div>
+        <div class="card help">
+          <h2>怎么设置</h2>
+          <ol>
+            <li>在 iPad 的 App Store 搜索 Bark，安装免费的「Bark - Custom Notifications」（开发者 Finb），打开后允许通知。</li>
+            <li>复制 Bark 首页上显示的推送地址（形如 https://api.day.app/一串字母/），粘贴到上面，点「保存」。</li>
+            <li>点「发送测试推送」，iPad 弹出通知就设置好了。</li>
+          </ol>
+          <p>之后就算没打开这个网页，收到短信或来电时 iPad 也会弹通知；点通知会打开这个页面。推送由模块用自己的 4G 发出，经过 Bark 的服务器和 Apple 的推送服务器。不想让短信内容经过它们，就关掉「通知里显示短信内容」，通知里只写有新短信和发件人。</p>
+        </div>
+      </div>
+    </div>
+    <nav class="tabs">
+      <button type="button" data-tab="sms" class="on">
+        <svg viewBox="0 0 24 24" class="ico"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>
+        <span>短信</span><b class="badge" id="badge-sms" hidden></b>
+      </button>
+      <button type="button" data-tab="calls">
+        <svg viewBox="0 0 24 24" class="ico"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>
+        <span>来电</span><b class="badge" id="badge-calls" hidden></b>
+      </button>
+      <button type="button" data-tab="status">
+        <svg viewBox="0 0 24 24" class="ico"><path d="M3 20h3v-5H3zm5 0h3v-9H8zm5 0h3V7h-3zm5 0h3V3h-3z"/></svg>
+        <span>状态</span>
+      </button>
+    </nav>
+  </aside>
+  <main id="main">
+    <div id="empty" class="empty">选择一个会话，或点右上角写新短信</div>
+    <section id="thread" class="thread" hidden>
+      <header class="bar thread-bar">
+        <button id="btn-back" class="back" type="button">
+          <svg viewBox="0 0 24 24" class="ico"><path d="M15.4 4.6 8 12l7.4 7.4-1.4 1.4L5.2 12l8.8-8.8z"/></svg><span>短信</span>
+        </button>
+        <div class="who"><div id="th-name" class="who-name"></div><div id="th-sub" class="who-sub"></div></div>
+        <button id="btn-edit" class="text-btn" type="button">选择</button>
+      </header>
+      <div id="to-row" class="to-row" hidden>
+        <label for="to-input">收件人：</label>
+        <input id="to-input" type="tel" inputmode="tel" autocomplete="off" placeholder="手机号，例如 13800138000">
+      </div>
+      <div id="msgs" class="msgs"></div>
+      <div id="composer" class="composer">
+        <textarea id="input" rows="1" placeholder="短信" enterkeyhint="send" maxlength="1000"></textarea>
+        <button id="btn-send" class="send" type="button" aria-label="发送" disabled>
+          <svg viewBox="0 0 24 24" class="ico"><path d="M12 4 5 11l1.4 1.4 4.6-4.6V20h2V7.8l4.6 4.6L19 11z"/></svg>
+        </button>
+        <div id="counter" class="counter"></div>
+      </div>
+      <div id="selbar" class="selbar" hidden>
+        <button id="sel-all" class="text-btn" type="button">全选</button>
+        <span id="sel-count"></span>
+        <button id="sel-copy" class="text-btn" type="button">复制</button>
+        <button id="sel-del" class="text-btn danger" type="button">删除</button>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="toast" class="toast" hidden></div>
+<div id="copybox" class="modal" hidden>
+  <div class="card">
+    <p>无法自动复制，请长按下面的内容选择「拷贝」</p>
+    <input id="copybox-input" readonly>
+    <button id="copybox-ok" class="text-btn" type="button">完成</button>
+  </div>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>
